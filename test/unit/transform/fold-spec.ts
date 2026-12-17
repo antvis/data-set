@@ -121,6 +121,20 @@ describe('View.transform(): fold', () => {
     );
   });
 
+  it('retains fields added by map only to later rows', () => {
+    dv.transform({
+      type: 'map',
+      callback: (row, index) => (index === 0 ? row : { ...row, total: row.b + row.c }),
+    }).transform({ type: 'fold', fields: ['b', 'c'] });
+
+    expect(dv.rows).to.eql([
+      { a: '!', d: '|', key: 'b', value: 5 },
+      { a: '!', d: '|', key: 'c', value: 7 },
+      { a: '?', d: '/', total: 6, key: 'b', value: 2 },
+      { a: '?', d: '/', total: 6, key: 'c', value: 4 },
+    ]);
+  });
+
   it('retains', () => {
     const fields = ['a'];
     const retains = ['b', 'c'];
